@@ -1,0 +1,27 @@
+# ninja log v7
+24	10204	7994028044879348	CMakeFiles/DAY_NIGHT.dir/controllers/ChatWebSocketController.cc.obj	65dc06eab19cd041
+32	10394	7994028044960707	CMakeFiles/DAY_NIGHT.dir/controllers/MessagesController.cc.obj	3e9fa9838f8d475d
+13	11628	7994028044765120	CMakeFiles/DAY_NIGHT.dir/controllers/AccountController.cc.obj	f677ccf2f99b941f
+6	11728	7994028044696658	CMakeFiles/DAY_NIGHT.dir/main.cc.obj	c27822886848bdb6
+59	12340	7994028045261466	CMakeFiles/DAY_NIGHT.dir/plugins/AuthService.cc.obj	661bd243eebcfa2f
+44	12442	7994028045079406	CMakeFiles/DAY_NIGHT.dir/filters/AuthFilter.cc.obj	a24b9f3af712ee93
+51	12458	7994028045157730	CMakeFiles/DAY_NIGHT.dir/plugins/AuthRepo.cc.obj	60191f6a6d189d57
+19	13082	7994028044819010	CMakeFiles/DAY_NIGHT.dir/controllers/AuthController.cc.obj	afdb2c3c6317391a
+10431	14951	7994028148951367	CMakeFiles/DAY_NIGHT.dir/services/AccountConnectionService.cc.obj	7728616d20edce97
+11738	18205	7994028162072674	CMakeFiles/DAY_NIGHT.dir/services/ChatService.cc.obj	5ba24aec5cc7152a
+10211	19486	7994028146748323	CMakeFiles/DAY_NIGHT.dir/plugins/DbStarter.cc.obj	673f9601d51cb554
+11643	21010	7994028161078498	CMakeFiles/DAY_NIGHT.dir/services/AccountManagementService.cc.obj	fb42d2d99ea4032b
+12358	21083	7994028168222569	CMakeFiles/DAY_NIGHT.dir/repositories/AccountRepo.cc.obj	bf27348b2dfafcd7
+12450	21357	7994028169135369	CMakeFiles/DAY_NIGHT.dir/repositories/AccountsLinkRoomsRepo.cc.obj	f4dea3864b5c451
+12462	21629	7994028169492684	CMakeFiles/DAY_NIGHT.dir/repositories/MessagesRepo.cc.obj	2d10504d93941130
+13086	21805	7994028175497599	test/CMakeFiles/DAY_NIGHT_test.dir/test_main.cc.obj	20e452063b1ec035
+21806	22570	7994028262694876	test/DAY_NIGHT_test.exe	c5ecc58ae8d983f4
+21630	22809	7994028260934003	DAY_NIGHT.exe	95816cffc15b0c7b
+228	15278	7994317028620055	CMakeFiles/DAY_NIGHT.dir/plugins/AuthRepo.cc.obj	60191f6a6d189d57
+206	15433	7994317028388777	CMakeFiles/DAY_NIGHT.dir/controllers/AuthController.cc.obj	afdb2c3c6317391a
+15433	17816	7994317180649421	DAY_NIGHT.exe	95816cffc15b0c7b
+103	5141	7994798909886768	CMakeFiles/DAY_NIGHT.dir/services/ChatService.cc.obj	5ba24aec5cc7152a
+78	5726	7994798909623877	CMakeFiles/DAY_NIGHT.dir/controllers/ChatWebSocketController.cc.obj	65dc06eab19cd041
+90	5998	7994798909745518	CMakeFiles/DAY_NIGHT.dir/controllers/MessagesController.cc.obj	3e9fa9838f8d475d
+115	6856	7994798909974886	CMakeFiles/DAY_NIGHT.dir/repositories/MessagesRepo.cc.obj	2d10504d93941130
+6857	8094	7994798977404491	DAY_NIGHT.exe	95816cffc15b0c7b

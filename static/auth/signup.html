@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sign Up</title>
+
+<style>
+body {
+  font-family: system-ui;
+  background:#111;
+  color:#eee;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.box {
+  background:#1e1f22;
+  padding:24px;
+  border-radius:12px;
+  width:300px;
+}
+
+input, button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+}
+
+button {
+  background:#2196f3;
+  color:white;
+  cursor:pointer;
+}
+
+a {
+  color:#7ab7ff;
+  text-decoration:none;
+  display:block;
+  margin-top:12px;
+  font-size:13px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Sign Up</h2>
+
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signup()">Register</button>
+
+<p id="msg"></p>
+
+<a id="toLogin">Đã có tài khoản? Đăng nhập</a>
+</div>
+
+<script>
+function getReturnUrl() {
+    return new URLSearchParams(window.location.search).get("return");
+}
+
+const returnUrl = getReturnUrl();
+
+// link sang login và giữ return
+document.getElementById("toLogin").href =
+    "/auth/login.html" + (returnUrl ? `?return=${encodeURIComponent(returnUrl)}` : "");
+
+async function signup() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        document.getElementById("msg").innerText = "Created";
+
+        // sau khi đăng ký xong → đá qua login luôn, giữ return
+        const redirectTo =
+            "/auth/login.html" + (returnUrl ? `?return=${encodeURIComponent(returnUrl)}` : "");
+
+        window.location.href = redirectTo;
+    } else {
+        document.getElementById("msg").innerText = data.message;
+    }
+}
+</script>
+
+</body>
+</html>

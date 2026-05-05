@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Account Manager</title>
+
+<style>
+body {
+    font-family: system-ui;
+    background: #0f1115;
+    color: #eaeaea;
+    margin: 0;
+    padding: 24px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.tab {
+    padding: 8px 12px;
+    background: #1b1e24;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.tab.active {
+    opacity: 1;
+    background: #2a2f3a;
+}
+
+.card {
+    background: #1b1e24;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input {
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #111318;
+    color: #eee;
+    width: 260px;
+}
+
+button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #2d6cdf;
+    color: white;
+}
+
+button.danger { background: #d94b4b; }
+button.ghost { background: #2a2f3a; }
+
+img.avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #333;
+}
+
+.hidden { display:none; }
+
+.warn { color:#ff6b6b; margin-bottom:12px; }
+
+#toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #222;
+    padding: 10px 14px;
+    border-radius: 10px;
+    display: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Account Control Center</h1>
+<div id="warn" class="warn"></div>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('profile')">Profile</div>
+    <div class="tab" onclick="switchTab('security')">Security</div>
+    <div class="tab" onclick="switchTab('sessions')">Sessions</div>
+    <div class="tab" onclick="switchTab('rooms')">Rooms</div>
+</div>
+
+<!-- PROFILE -->
+<div id="tab-profile" class="card">
+
+    <h3>Profile</h3>
+
+    <p>Username: <b id="username"></b></p>
+
+    <img id="avatarPreview" class="avatar" src="" />
+
+    <div class="row" style="margin-top:10px;">
+        <input id="avatarUrl" placeholder="avatarUrl (https://...)">
+        <input id="nickname" placeholder="nickname">
+        <input id="bio" placeholder="bio">
+        <button onclick="updateProfile()">Save</button>
+    </div>
+
+</div>
+
+<!-- SECURITY -->
+<div id="tab-security" class="card hidden">
+    <h3>Change Password</h3>
+    <div class="row">
+        <input id="newPass" type="password" placeholder="new password">
+        <button onclick="changePassword()">Update</button>
+    </div>
+</div>
+
+<!-- SESSIONS -->
+<div id="tab-sessions" class="card hidden">
+    <h3>Sessions</h3>
+    <ul id="sessions"></ul>
+    <button class="danger" onclick="logoutAll()">Logout All</button>
+</div>
+
+<!-- ROOMS -->
+<div id="tab-rooms" class="card hidden">
+    <h3>Rooms</h3>
+
+    <div class="row">
+        <input id="roomName" placeholder="room name">
+        <button onclick="joinRoom()">Join</button>
+    </div>
+
+    <ul id="rooms"></ul>
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ================= API =================
+async function api(url, options = {}) {
+    const res = await fetch(url, {
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        ...options
+    });
+
+    if (res.status === 401) return { __unauthorized: true };
+
+    const t = await res.text();
+    return t ? JSON.parse(t) : null;
+}
+
+// ================= UI =================
+function toast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => t.style.display = "none", 2000);
+}
+
+function switchTab(tab) {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    event.target.classList.add("active");
+
+    ["profile","security","sessions","rooms"].forEach(x => {
+        document.getElementById("tab-"+x).classList.add("hidden");
+    });
+
+    document.getElementById("tab-"+tab).classList.remove("hidden");
+}
+
+// ================= PROFILE =================
+async function loadProfile() {
+    const d = await api("/api/account/me");
+    if (!d || d.__unauthorized) return;
+
+    document.getElementById("username").innerText = d.username;
+
+    document.getElementById("nickname").value = d.nickname || "";
+    document.getElementById("bio").value = d.bio || "";
+    document.getElementById("avatarUrl").value = d.avatarUrl || "";
+
+    document.getElementById("avatarPreview").src =
+        d.avatarUrl || "https://placehold.co/64x64";
+}
+
+async function updateProfile() {
+    const payload = {
+        nickname: document.getElementById("nickname").value,
+        bio: document.getElementById("bio").value,
+        avatarUrl: document.getElementById("avatarUrl").value
+    };
+
+    const d = await api("/api/account/update", {
+        method: "POST",
+        body: JSON.stringify(payload)
+    });
+
+    if (!d || d.__unauthorized) return;
+
+    toast("Updated profile");
+    loadProfile();
+}
+
+// live preview avatar
+document.getElementById("avatarUrl").addEventListener("input", e => {
+    document.getElementById("avatarPreview").src =
+        e.target.value || "https://placehold.co/64x64";
+});
+
+// ================= PASSWORD =================
+async function changePassword() {
+    const newPassword = document.getElementById("newPass").value;
+
+    const d = await api("/api/auth/password", {
+        method: "POST",
+        body: JSON.stringify({ newPassword })
+    });
+
+    if (!d || d.__unauthorized) return;
+    toast("Password updated");
+}
+
+// ================= SESSIONS =================
+async function loadSessions() {
+    const d = await api("/api/auth/sessions");
+    if (!d || d.__unauthorized) return;
+
+    const ul = document.getElementById("sessions");
+    ul.innerHTML = "";
+
+    d.sessions.forEach(s => {
+        const li = document.createElement("li");
+        li.innerText = s;
+        ul.appendChild(li);
+    });
+}
+
+async function logoutAll() {
+    const d = await api("/api/auth/logout_all", { method: "POST" });
+    if (!d || d.__unauthorized) return;
+
+    toast("Sessions cleared: " + d.invalidated);
+    loadSessions();
+}
+
+// ================= ROOMS =================
+async function loadRooms() {
+    const d = await api("/api/account/rooms");
+    if (!d || d.__unauthorized) return;
+
+    const ul = document.getElementById("rooms");
+    ul.innerHTML = "";
+
+    d.rooms.forEach(r => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <b>${r}</b>
+            <button class="danger" onclick="leaveRoom('${r}')">Leave</button>
+        `;
+        ul.appendChild(li);
+    });
+}
+
+async function joinRoom() {
+    const room = document.getElementById("roomName").value;
+
+    const d = await api("/api/rooms/join", {
+        method: "POST",
+        body: JSON.stringify({ room })
+    });
+
+    if (!d || d.__unauthorized) return;
+
+    toast("Joined " + room);
+    loadRooms();
+}
+
+async function leaveRoom(room) {
+    const d = await api("/api/rooms/leave", {
+        method: "POST",
+        body: JSON.stringify({ room })
+    });
+
+    if (!d || d.__unauthorized) return;
+
+    toast("Left " + room);
+    loadRooms();
+}
+
+// ================= INIT =================
+loadProfile();
+loadSessions();
+loadRooms();
+</script>
+
+</body>
+</html>
